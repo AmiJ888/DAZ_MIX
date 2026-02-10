@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тень Петроглифа: Археологический поиск</title>
+    <style>
+        body {
+            margin: 0;
+            background: #1a1a1b;
+            color: #e0d5c0;
+            font-family: 'Segoe UI', serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            background: url('https://www.transparenttextures.com/patterns/dark-matter.png'), #2c241e;
+            border: 5px solid #4a3c31;
+            cursor: none; /* Мы заменим курсор на фонарик */
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        /* Эффект фонарика */
+        #flashlight {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle 100px at var(--x) var(--y), transparent 10%, rgba(0,0,0,0.95) 80%);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .petroglyph {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            opacity: 0.1; /* Почти невидимы в темноте */
+            transition: opacity 0.3s, transform 0.3s;
+            cursor: pointer;
+            z-index: 5;
+            filter: sepia(1) saturate(2);
+        }
+
+        .petroglyph:hover {
+            transform: scale(1.1);
+        }
+
+        .found {
+            opacity: 1 !important;
+            filter: drop-shadow(0 0 10px #ffd700) !important;
+        }
+
+        #ui {
+            padding: 20px;
+            text-align: center;
+        }
+
+        #message-box {
+            margin-top: 10px;
+            font-style: italic;
+            color: #d4af37;
+            min-height: 24px;
+        }
+
+        .inventory {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .slot {
+            width: 50px;
+            height: 50px;
+            border: 2px dashed #4a3c31;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <h1>Эхо древних скал</h1>
+        <p>Используй "фонарик", чтобы найти скрытые петроглифы на стене.</p>
+        <div id="message-box">Найдите первый символ...</div>
+    </div>
+
+    <div id="game-container">
+        <div id="flashlight"></div>
+        
+        <div class="petroglyph" style="top: 150px; left: 100px;" data-info="Солнце-головый: Символ божества и тепла." data-id="0">☀️</div>
+        <div class="petroglyph" style="top: 300px; left: 600px;" data-info="Древний Олень: Путь к великой охоте." data-id="1">🦌</div>
+        <div class="petroglyph" style="top: 100px; left: 400px;" data-info="Спираль времени: Цикличность жизни." data-id="2">🌀</div>
+        <div class="petroglyph" style="top: 350px; left: 250px;" data-info="Шаман: Посредник между мирами." data-id="3">👤</div>
+    </div>
+
+    <div class="inventory" id="inventory">
+        <div class="slot">?</div>
+        <div class="slot">?</div>
+        <div class="slot">?</div>
+        <div class="slot">?</div>
+    </div>
+
+    <script>
+        const container = document.getElementById('game-container');
+        const flashlight = document.getElementById('flashlight');
+        const msgBox = document.getElementById('message-box');
+        const slots = document.querySelectorAll('.slot');
+        let foundCount = 0;
+
+        // Движение фонарика
+        container.addEventListener('mousemove', e => {
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            flashlight.style.setProperty('--x', x + 'px');
+            flashlight.style.setProperty('--y', y + 'px');
+        });
+
+        // Клик по петроглифу
+        document.querySelectorAll('.petroglyph').forEach(p => {
+            p.addEventListener('click', function() {
+                if (!this.classList.contains('found')) {
+                    this.classList.add('found');
+                    const info = this.getAttribute('data-info');
+                    const id = this.getAttribute('data-id');
+                    
+                    msgBox.innerText = info;
+                    slots[foundCount].innerText = this.innerText;
+                    foundCount++;
+
+                    if (foundCount === 4) {
+                        msgBox.innerHTML = "<strong>Послание расшифровано:</strong> 'Когда солнце осветит путь оленя, шаман начнет вечный танец'.";
+                        msgBox.style.color = "#00ff00";
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
